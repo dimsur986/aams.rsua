@@ -28,7 +28,7 @@
  * 12. Tinggi grafik lokasi (chartLocation) disesuaikan secara responsif di layar ponsel (<= 900px).
  */
 
-const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzFRzkrteGyHOXf5hxFLeIE5bHDiuVRbdAB7_0PoSv39HnBOhnAtnO-Pf-fiuQo0P1d/exec';
+const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwCVzONCLzSW-HWGT-ylPpzb1Ns48XiHycGrfWM0YE4SQt8hQRMyF67QgFbp9MC4PTcvg/exec';
 
 const API_TIMEOUT_MS = 90000;   // batas tunggu satu request ke Apps Script (upload media bisa lama)
 
