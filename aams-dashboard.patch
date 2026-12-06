@@ -1,0 +1,267 @@
+--- a/index.html
++++ b/index.html
+@@ -10,7 +10,7 @@
+   <link rel="preconnect" href="https://fonts.googleapis.com" />
+   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+-  <link rel="stylesheet" href="styles.css?v=10" />
++  <link rel="stylesheet" href="styles.css?v=11" />
+   <!-- Library QR Code Generator & Camera Scanner -->
+   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+@@ -43,7 +43,7 @@
+         <button type="submit" class="btn btn-primary btn-block" id="btnLogin">Masuk ke Sistem</button>
+       </form>
+       <div class="login-footer">
+-        <small>Lupa password? Hubungi administrator sistem AAMS.</small>
++        <small>Lupa password? <button type="button" class="link-btn" id="btnForgotPassword">Minta reset ke administrator</button></small>
+       </div>
+     </div>
+   </div>
+@@ -161,15 +161,23 @@
+           <button type="button" class="btn btn-primary quick-report-btn" id="btnQuickReport">+ Lapor Alat Sekarang</button>
+         </div>
+ 
+-        <div class="filter-bar">
+-          <select id="dashFilterLocation"><option value="">Semua Lokasi</option></select>
+-          <select id="dashFilterCategory"><option value="">Semua Kategori</option></select>
+-          <select id="dashFilterCondition">
+-            <option value="">Semua Kondisi</option>
+-            <option value="Baik">Baik</option>
+-            <option value="Rusak Ringan">Rusak Ringan</option>
+-            <option value="Rusak Berat">Rusak Berat</option>
+-          </select>
++        <div class="filter-toolbar" id="dashFilterToolbar" role="group" aria-label="Filter dashboard">
++          <div class="filter-toolbar-head">
++            <svg class="filter-toolbar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg>
++            <span class="filter-toolbar-title">Filter</span>
++            <span class="filter-count hidden" id="dashFilterCount" aria-live="polite">0 aktif</span>
++          </div>
++          <div class="filter-toolbar-fields">
++            <select id="dashFilterLocation" aria-label="Filter lokasi"><option value="">Semua Lokasi</option></select>
++            <select id="dashFilterCategory" aria-label="Filter kategori"><option value="">Semua Kategori</option></select>
++            <select id="dashFilterCondition" aria-label="Filter kondisi">
++              <option value="">Semua Kondisi</option>
++              <option value="Baik">Baik</option>
++              <option value="Rusak Ringan">Rusak Ringan</option>
++              <option value="Rusak Berat">Rusak Berat</option>
++            </select>
++          </div>
++          <button type="button" class="btn btn-secondary btn-sm filter-reset hidden" id="btnResetDashFilter">Reset Filter</button>
+         </div>
+ 
+         <div class="kpi-grid" id="dashboardKpis"></div>
+@@ -471,6 +479,6 @@
+   </div>
+ 
+   <script src="media-client.js?v=1"></script>
+-  <script src="app.js?v=15"></script>
++  <script src="app.js?v=16"></script>
+ </body>
+ </html>
+--- a/styles.css
++++ b/styles.css
+@@ -89,12 +89,19 @@
+ /* ---------- CARDS & GRIDS ---------- */
+ .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow-sm); }
+ .card h3 { color: var(--navy); font-size: 16px; font-weight: 700; margin-bottom: 14px; }
+-.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 20px; }
+-.kpi-card { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--blue); border-radius: 12px; padding: 16px; box-shadow: var(--shadow-sm); }
+-.kpi-card.success { border-left-color: var(--teal); }
+-.kpi-card.warn { border-left-color: #F59E0B; }
+-.kpi-card.danger { border-left-color: #DC2626; }
+-.kpi-label { font-size: 13px; color: var(--text-muted); font-weight: 500; }
++/* KPI: 4 kolom x 2 baris (desktop), 2 kolom (tablet), 1 kolom (mobile) */
++.kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
++.kpi-card { --accent: #2563EB; position: relative; overflow: hidden; min-width: 0; background: var(--surface); border: 1px solid #E2E8F0; border-radius: 12px; padding: 16px 20px; box-shadow: var(--shadow-sm); }
++.kpi-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--accent); }
++.kpi-card.kpi-total { --accent: #2563EB; }
++.kpi-card.kpi-tersedia { --accent: #16A34A; }
++.kpi-card.kpi-digunakan { --accent: #0284C7; }
++.kpi-card.kpi-dipinjam { --accent: #4F46E5; }
++.kpi-card.kpi-rusak { --accent: #DC2626; }
++.kpi-card.kpi-perbaikan { --accent: #D97706; }
++.kpi-card.kpi-kalibrasi { --accent: #EA580C; }
++.kpi-card.kpi-kekurangan { --accent: #E11D48; }
++.kpi-label { font-size: 13px; color: var(--text-muted); font-weight: 500; line-height: 1.3; }
+ .kpi-value { font-size: 28px; font-weight: 700; color: var(--navy); margin-top: 4px; letter-spacing: -.5px; }
+ 
+ .grid-2-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@@ -369,10 +376,32 @@
+   #syncIndicator { display: none; }
+ }
+ 
++/* ---------- FILTER TOOLBAR DASHBOARD ---------- */
++.filter-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; background: var(--surface); border: 1px solid #E2E8F0; border-radius: 12px; padding: 10px 14px; margin-bottom: 16px; box-shadow: var(--shadow-sm); }
++.filter-toolbar-head { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; color: var(--navy); font-weight: 600; font-size: 13px; }
++.filter-toolbar-icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
++.filter-count { background: var(--blue-soft); color: var(--blue); font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; }
++.filter-toolbar-fields { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 auto; min-width: 0; }
++.filter-toolbar-fields select { flex: 1 1 160px; width: auto; min-width: 0; max-width: 240px; }
++.filter-toolbar-fields select.is-active { border-color: var(--blue); background: var(--blue-soft); }
++.filter-reset { flex: 0 0 auto; }
++
++/* ---------- LINK TEKS (Lupa password) ---------- */
++.link-btn { background: none; border: 0; padding: 0; font: inherit; color: var(--blue); text-decoration: underline; cursor: pointer; }
++.link-btn:hover { color: var(--navy); }
++.link-btn:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 4px; }
++
++@media (max-width: 1024px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
++@media (max-width: 600px) {
++  .kpi-grid { grid-template-columns: minmax(0, 1fr); }
++  .filter-toolbar-fields select { flex: 1 1 100%; max-width: none; }
++  .filter-reset { width: 100%; }
++}
++
+ /* ---------- CETAK ---------- */
+ @media print {
+   body { background: #fff; }
+-  .sidebar, .sidebar-overlay, .topbar, .toolbar, .filter-bar, .print-bar, .col-select, .report-buttons, .pagination-bar, #toastContainer, .modal-backdrop { display: none !important; }
++  .sidebar, .sidebar-overlay, .topbar, .toolbar, .filter-bar, .filter-toolbar, .print-bar, .col-select, .report-buttons, .pagination-bar, #toastContainer, .modal-backdrop { display: none !important; }
+   .print-header { display: flex; align-items: center; gap: 16px; padding: 0 0 12px; margin-bottom: 16px; border-bottom: 2px solid var(--navy); }
+   .print-header img { height: 48px; width: auto; }
+   .print-header strong { display: block; font-size: 16px; color: var(--navy); }
+--- a/app.js
++++ b/app.js
+@@ -26,6 +26,12 @@
+  *
+  * REVISI (app.js?v=15)
+  * 12. Tinggi grafik lokasi (chartLocation) disesuaikan secara responsif di layar ponsel (<= 900px).
++ *
++ * REVISI (app.js?v=16)
++ * 13. Dashboard: .filter-toolbar kompak (indikator jumlah filter aktif + tombol Reset Filter).
++ * 14. Kartu KPI 4x2 dengan id nilai KPI (kpi-total ... kpi-kekurangan) dan warna aksen per kartu.
++ * 15. Login: tautan "Lupa password" (modal permintaan reset ke administrator -> action 'forgotPassword').
++ *     Tombol lihat password (mata) sudah ada sejak sebelumnya dan berlaku otomatis.
+  */
+ 
+ const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwCVzONCLzSW-HWGT-ylPpzb1Ns48XiHycGrfWM0YE4SQt8hQRMyF67QgFbp9MC4PTcvg/exec';
+@@ -236,6 +242,9 @@
+   ['dashFilterLocation', 'dashFilterCategory', 'dashFilterCondition'].forEach(id => {
+     document.getElementById(id).addEventListener('change', renderDashboard);
+   });
++  // Hook Reset Filter: kosongkan 3 dropdown lalu render ulang dashboard (KPI, grafik, peringatan).
++  document.getElementById('btnResetDashFilter').addEventListener('click', resetDashboardFilters);
++  document.getElementById('btnForgotPassword').addEventListener('click', openForgotPasswordModal);
+   ['assetSearch', 'assetFilterCategory', 'assetFilterLocation', 'assetFilterCondition'].forEach(id => {
+     document.getElementById(id).addEventListener('input', () => {
+       STATE.assetPage = 1;
+@@ -425,6 +434,56 @@
+   }
+ }
+ 
++// ==========================================
++// LUPA PASSWORD (permintaan reset ke administrator)
++// ==========================================
++// Memanggil action backend 'forgotPassword' { data: { username } }.
++// Backend sebaiknya TIDAK mengungkap apakah username terdaftar dan hanya memberi tahu admin
++// (WhatsApp/email) untuk memakai fitur "Reset Password" di Manajemen User.
++function openForgotPasswordModal() {
++  const preset = (document.getElementById('loginUsername').value || '').trim();
++  openModal('Lupa Password', `
++    <form id="formForgotPassword" autocomplete="off" novalidate>
++      <p class="text-muted" style="margin-bottom:12px;">Masukkan username Anda. Permintaan reset dikirim ke administrator AAMS, yang akan memberi password sementara. Anda wajib menggantinya saat masuk.</p>
++      <div class="form-group">
++        <label for="fpUsername">Username *</label>
++        <input type="text" id="fpUsername" name="username" value="${escapeHtml(preset)}" autocomplete="username" required />
++      </div>
++      <div id="fpMsg" class="alert-error hidden" role="alert" aria-live="polite"></div>
++      <button type="submit" class="btn btn-primary btn-block" id="btnForgotSubmit">Kirim Permintaan Reset</button>
++    </form>
++  `);
++  const form = document.getElementById('formForgotPassword');
++  const msg = document.getElementById('fpMsg');
++  const show = (text, ok) => {
++    msg.textContent = text;
++    msg.classList.remove('hidden');
++    msg.style.background = ok ? 'var(--green-soft)' : '';
++    msg.style.color = ok ? 'var(--green)' : '';
++  };
++  form.addEventListener('submit', async e => {
++    e.preventDefault();
++    msg.classList.add('hidden');
++    const username = document.getElementById('fpUsername').value.trim();
++    if (!username) return show('Username wajib diisi.', false);
++    const btn = document.getElementById('btnForgotSubmit');
++    btn.disabled = true;
++    try {
++      const res = await apiCall('forgotPassword', { data: { username } });
++      if (res && res.success) {
++        show(res.message || 'Permintaan terkirim. Administrator akan menghubungi Anda.', true);
++      } else {
++        show((res && res.message) || 'Fitur belum tersedia di server. Hubungi administrator AAMS secara langsung.', false);
++      }
++    } catch (_) {
++      show('Tidak dapat terhubung ke server. Periksa koneksi internet lalu coba lagi.', false);
++    } finally {
++      btn.disabled = false;
++    }
++  });
++  document.getElementById('fpUsername').focus();
++}
++
+ function openChangePasswordModal(forced = false, prefetchedOldPassword = '') {
+   forcePasswordModalOpen = Boolean(forced);
+   const closeBtn = document.getElementById('btnCloseModal');
+@@ -591,7 +650,30 @@
+     STATE.data.assets.map(a => `<option value="${esc(a.asset_id)}">${esc(a.nomor_inventaris)} — ${esc(a.nama_alat)}</option>`).join('');
+ }
+ 
++const DASH_FILTER_IDS = ['dashFilterLocation', 'dashFilterCategory', 'dashFilterCondition'];
++
++// Perbarui indikator jumlah filter aktif, penanda dropdown aktif, dan visibilitas tombol Reset.
++function updateDashFilterState_() {
++  let active = 0;
++  DASH_FILTER_IDS.forEach(id => {
++    const el = document.getElementById(id);
++    const on = Boolean(el.value);
++    el.classList.toggle('is-active', on);
++    if (on) active++;
++  });
++  const badge = document.getElementById('dashFilterCount');
++  badge.textContent = active + ' aktif';
++  badge.classList.toggle('hidden', active === 0);
++  document.getElementById('btnResetDashFilter').classList.toggle('hidden', active === 0);
++}
++
++function resetDashboardFilters() {
++  DASH_FILTER_IDS.forEach(id => { document.getElementById(id).value = ''; });
++  renderDashboard(); // juga memanggil updateDashFilterState_()
++}
++
+ function renderDashboard() {
++  updateDashFilterState_();
+   const locF = document.getElementById('dashFilterLocation').value;
+   const catF = document.getElementById('dashFilterCategory').value;
+   const condF = document.getElementById('dashFilterCondition').value;
+@@ -616,20 +698,21 @@
+   const totalShortage = STATE.data.requirements.reduce((sum, r) => sum + Math.max(0, safeReqNum_(r.jumlah_kekurangan, 0)), 0);
+ 
+   const kpiItems = [
+-    { label: 'Total Inventaris', val: total, cls: '' },
+-    { label: 'Tersedia', val: tersedia, cls: 'success' },
+-    { label: 'Sedang Digunakan', val: digunakan, cls: '' },
+-    { label: 'Dipinjam', val: dipinjam, cls: 'warn' },
+-    { label: 'Rusak', val: rusak, cls: 'danger' },
+-    { label: 'Dalam Perbaikan', val: perbaikan, cls: 'warn' },
+-    { label: 'Jatuh Tempo Kalibrasi', val: calDue, cls: 'danger' },
+-    { label: 'Kekurangan Unit', val: totalShortage, cls: 'warn' }
++    { id: 'kpi-total',      cls: 'kpi-total',      label: 'Total Inventaris',      val: total },
++    { id: 'kpi-tersedia',   cls: 'kpi-tersedia',   label: 'Tersedia',              val: tersedia },
++    { id: 'kpi-digunakan',  cls: 'kpi-digunakan',  label: 'Sedang Digunakan',      val: digunakan },
++    { id: 'kpi-dipinjam',   cls: 'kpi-dipinjam',   label: 'Dipinjam',              val: dipinjam },
++    { id: 'kpi-rusak',      cls: 'kpi-rusak',      label: 'Rusak',                 val: rusak },
++    { id: 'kpi-perbaikan',  cls: 'kpi-perbaikan',  label: 'Dalam Perbaikan',       val: perbaikan },
++    { id: 'kpi-kalibrasi',  cls: 'kpi-kalibrasi',  label: 'Jatuh Tempo Kalibrasi', val: calDue },
++    { id: 'kpi-kekurangan', cls: 'kpi-kekurangan', label: 'Kekurangan Unit',       val: totalShortage }
+   ];
+ 
++  // id KPI dipasang pada elemen NILAI agar mudah dibaca/diubah lewat getElementById('kpi-total').textContent
+   document.getElementById('dashboardKpis').innerHTML = kpiItems.map(k => `
+     <div class="kpi-card ${k.cls}">
+       <div class="kpi-label">${k.label}</div>
+-      <div class="kpi-value">${k.val}</div>
++      <div class="kpi-value" id="${k.id}">${k.val}</div>
+     </div>
+   `).join('');
+ 

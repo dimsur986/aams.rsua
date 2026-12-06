@@ -89,12 +89,19 @@ body.is-loading::before { content: ''; position: fixed; top: 0; left: 0; height:
 /* ---------- CARDS & GRIDS ---------- */
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow-sm); }
 .card h3 { color: var(--navy); font-size: 16px; font-weight: 700; margin-bottom: 14px; }
-.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 20px; }
-.kpi-card { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--blue); border-radius: 12px; padding: 16px; box-shadow: var(--shadow-sm); }
-.kpi-card.success { border-left-color: var(--teal); }
-.kpi-card.warn { border-left-color: #F59E0B; }
-.kpi-card.danger { border-left-color: #DC2626; }
-.kpi-label { font-size: 13px; color: var(--text-muted); font-weight: 500; }
+/* KPI: 4 kolom x 2 baris (desktop), 2 kolom (tablet), 1 kolom (mobile) */
+.kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+.kpi-card { --accent: #2563EB; position: relative; overflow: hidden; min-width: 0; background: var(--surface); border: 1px solid #E2E8F0; border-radius: 12px; padding: 16px 20px; box-shadow: var(--shadow-sm); }
+.kpi-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--accent); }
+.kpi-card.kpi-total { --accent: #2563EB; }
+.kpi-card.kpi-tersedia { --accent: #16A34A; }
+.kpi-card.kpi-digunakan { --accent: #0284C7; }
+.kpi-card.kpi-dipinjam { --accent: #4F46E5; }
+.kpi-card.kpi-rusak { --accent: #DC2626; }
+.kpi-card.kpi-perbaikan { --accent: #D97706; }
+.kpi-card.kpi-kalibrasi { --accent: #EA580C; }
+.kpi-card.kpi-kekurangan { --accent: #E11D48; }
+.kpi-label { font-size: 13px; color: var(--text-muted); font-weight: 500; line-height: 1.3; }
 .kpi-value { font-size: 28px; font-weight: 700; color: var(--navy); margin-top: 4px; letter-spacing: -.5px; }
 
 .grid-2-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
@@ -369,10 +376,32 @@ body.lbl-open { overflow: hidden; }
   #syncIndicator { display: none; }
 }
 
+/* ---------- FILTER TOOLBAR DASHBOARD ---------- */
+.filter-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; background: var(--surface); border: 1px solid #E2E8F0; border-radius: 12px; padding: 10px 14px; margin-bottom: 16px; box-shadow: var(--shadow-sm); }
+.filter-toolbar-head { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; color: var(--navy); font-weight: 600; font-size: 13px; }
+.filter-toolbar-icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.filter-count { background: var(--blue-soft); color: var(--blue); font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; }
+.filter-toolbar-fields { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 auto; min-width: 0; }
+.filter-toolbar-fields select { flex: 1 1 160px; width: auto; min-width: 0; max-width: 240px; }
+.filter-toolbar-fields select.is-active { border-color: var(--blue); background: var(--blue-soft); }
+.filter-reset { flex: 0 0 auto; }
+
+/* ---------- LINK TEKS (Lupa password) ---------- */
+.link-btn { background: none; border: 0; padding: 0; font: inherit; color: var(--blue); text-decoration: underline; cursor: pointer; }
+.link-btn:hover { color: var(--navy); }
+.link-btn:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 4px; }
+
+@media (max-width: 1024px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) {
+  .kpi-grid { grid-template-columns: minmax(0, 1fr); }
+  .filter-toolbar-fields select { flex: 1 1 100%; max-width: none; }
+  .filter-reset { width: 100%; }
+}
+
 /* ---------- CETAK ---------- */
 @media print {
   body { background: #fff; }
-  .sidebar, .sidebar-overlay, .topbar, .toolbar, .filter-bar, .print-bar, .col-select, .report-buttons, .pagination-bar, #toastContainer, .modal-backdrop { display: none !important; }
+  .sidebar, .sidebar-overlay, .topbar, .toolbar, .filter-bar, .filter-toolbar, .print-bar, .col-select, .report-buttons, .pagination-bar, #toastContainer, .modal-backdrop { display: none !important; }
   .print-header { display: flex; align-items: center; gap: 16px; padding: 0 0 12px; margin-bottom: 16px; border-bottom: 2px solid var(--navy); }
   .print-header img { height: 48px; width: auto; }
   .print-header strong { display: block; font-size: 16px; color: var(--navy); }

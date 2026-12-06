@@ -26,6 +26,12 @@
  *
  * REVISI (app.js?v=15)
  * 12. Tinggi grafik lokasi (chartLocation) disesuaikan secara responsif di layar ponsel (<= 900px).
+ *
+ * REVISI (app.js?v=16)
+ * 13. Dashboard: .filter-toolbar kompak (indikator jumlah filter aktif + tombol Reset Filter).
+ * 14. Kartu KPI 4x2 dengan id nilai KPI (kpi-total ... kpi-kekurangan) dan warna aksen per kartu.
+ * 15. Login: tautan "Lupa password" (modal permintaan reset ke administrator -> action 'forgotPassword').
+ *     Tombol lihat password (mata) sudah ada sejak sebelumnya dan berlaku otomatis.
  */
 
 const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwCVzONCLzSW-HWGT-ylPpzb1Ns48XiHycGrfWM0YE4SQt8hQRMyF67QgFbp9MC4PTcvg/exec';
@@ -236,6 +242,9 @@ function bindEvents() {
   ['dashFilterLocation', 'dashFilterCategory', 'dashFilterCondition'].forEach(id => {
     document.getElementById(id).addEventListener('change', renderDashboard);
   });
+  // Hook Reset Filter: kosongkan 3 dropdown lalu render ulang dashboard (KPI, grafik, peringatan).
+  document.getElementById('btnResetDashFilter').addEventListener('click', resetDashboardFilters);
+  document.getElementById('btnForgotPassword').addEventListener('click', openForgotPasswordModal);
   ['assetSearch', 'assetFilterCategory', 'assetFilterLocation', 'assetFilterCondition'].forEach(id => {
     document.getElementById(id).addEventListener('input', () => {
       STATE.assetPage = 1;
@@ -425,6 +434,56 @@ async function handleLogin(e) {
   }
 }
 
+// ==========================================
+// LUPA PASSWORD (permintaan reset ke administrator)
+// ==========================================
+// Memanggil action backend 'forgotPassword' { data: { username } }.
+// Backend sebaiknya TIDAK mengungkap apakah username terdaftar dan hanya memberi tahu admin
+// (WhatsApp/email) untuk memakai fitur "Reset Password" di Manajemen User.
+function openForgotPasswordModal() {
+  const preset = (document.getElementById('loginUsername').value || '').trim();
+  openModal('Lupa Password', `
+    <form id="formForgotPassword" autocomplete="off" novalidate>
+      <p class="text-muted" style="margin-bottom:12px;">Masukkan username Anda. Permintaan reset dikirim ke administrator AAMS, yang akan memberi password sementara. Anda wajib menggantinya saat masuk.</p>
+      <div class="form-group">
+        <label for="fpUsername">Username *</label>
+        <input type="text" id="fpUsername" name="username" value="${escapeHtml(preset)}" autocomplete="username" required />
+      </div>
+      <div id="fpMsg" class="alert-error hidden" role="alert" aria-live="polite"></div>
+      <button type="submit" class="btn btn-primary btn-block" id="btnForgotSubmit">Kirim Permintaan Reset</button>
+    </form>
+  `);
+  const form = document.getElementById('formForgotPassword');
+  const msg = document.getElementById('fpMsg');
+  const show = (text, ok) => {
+    msg.textContent = text;
+    msg.classList.remove('hidden');
+    msg.style.background = ok ? 'var(--green-soft)' : '';
+    msg.style.color = ok ? 'var(--green)' : '';
+  };
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    msg.classList.add('hidden');
+    const username = document.getElementById('fpUsername').value.trim();
+    if (!username) return show('Username wajib diisi.', false);
+    const btn = document.getElementById('btnForgotSubmit');
+    btn.disabled = true;
+    try {
+      const res = await apiCall('forgotPassword', { data: { username } });
+      if (res && res.success) {
+        show(res.message || 'Permintaan terkirim. Administrator akan menghubungi Anda.', true);
+      } else {
+        show((res && res.message) || 'Fitur belum tersedia di server. Hubungi administrator AAMS secara langsung.', false);
+      }
+    } catch (_) {
+      show('Tidak dapat terhubung ke server. Periksa koneksi internet lalu coba lagi.', false);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+  document.getElementById('fpUsername').focus();
+}
+
 function openChangePasswordModal(forced = false, prefetchedOldPassword = '') {
   forcePasswordModalOpen = Boolean(forced);
   const closeBtn = document.getElementById('btnCloseModal');
@@ -591,7 +650,30 @@ function populateFilterDropdowns() {
     STATE.data.assets.map(a => `<option value="${esc(a.asset_id)}">${esc(a.nomor_inventaris)} — ${esc(a.nama_alat)}</option>`).join('');
 }
 
+const DASH_FILTER_IDS = ['dashFilterLocation', 'dashFilterCategory', 'dashFilterCondition'];
+
+// Perbarui indikator jumlah filter aktif, penanda dropdown aktif, dan visibilitas tombol Reset.
+function updateDashFilterState_() {
+  let active = 0;
+  DASH_FILTER_IDS.forEach(id => {
+    const el = document.getElementById(id);
+    const on = Boolean(el.value);
+    el.classList.toggle('is-active', on);
+    if (on) active++;
+  });
+  const badge = document.getElementById('dashFilterCount');
+  badge.textContent = active + ' aktif';
+  badge.classList.toggle('hidden', active === 0);
+  document.getElementById('btnResetDashFilter').classList.toggle('hidden', active === 0);
+}
+
+function resetDashboardFilters() {
+  DASH_FILTER_IDS.forEach(id => { document.getElementById(id).value = ''; });
+  renderDashboard(); // juga memanggil updateDashFilterState_()
+}
+
 function renderDashboard() {
+  updateDashFilterState_();
   const locF = document.getElementById('dashFilterLocation').value;
   const catF = document.getElementById('dashFilterCategory').value;
   const condF = document.getElementById('dashFilterCondition').value;
@@ -616,20 +698,21 @@ function renderDashboard() {
   const totalShortage = STATE.data.requirements.reduce((sum, r) => sum + Math.max(0, safeReqNum_(r.jumlah_kekurangan, 0)), 0);
 
   const kpiItems = [
-    { label: 'Total Inventaris', val: total, cls: '' },
-    { label: 'Tersedia', val: tersedia, cls: 'success' },
-    { label: 'Sedang Digunakan', val: digunakan, cls: '' },
-    { label: 'Dipinjam', val: dipinjam, cls: 'warn' },
-    { label: 'Rusak', val: rusak, cls: 'danger' },
-    { label: 'Dalam Perbaikan', val: perbaikan, cls: 'warn' },
-    { label: 'Jatuh Tempo Kalibrasi', val: calDue, cls: 'danger' },
-    { label: 'Kekurangan Unit', val: totalShortage, cls: 'warn' }
+    { id: 'kpi-total',      cls: 'kpi-total',      label: 'Total Inventaris',      val: total },
+    { id: 'kpi-tersedia',   cls: 'kpi-tersedia',   label: 'Tersedia',              val: tersedia },
+    { id: 'kpi-digunakan',  cls: 'kpi-digunakan',  label: 'Sedang Digunakan',      val: digunakan },
+    { id: 'kpi-dipinjam',   cls: 'kpi-dipinjam',   label: 'Dipinjam',              val: dipinjam },
+    { id: 'kpi-rusak',      cls: 'kpi-rusak',      label: 'Rusak',                 val: rusak },
+    { id: 'kpi-perbaikan',  cls: 'kpi-perbaikan',  label: 'Dalam Perbaikan',       val: perbaikan },
+    { id: 'kpi-kalibrasi',  cls: 'kpi-kalibrasi',  label: 'Jatuh Tempo Kalibrasi', val: calDue },
+    { id: 'kpi-kekurangan', cls: 'kpi-kekurangan', label: 'Kekurangan Unit',       val: totalShortage }
   ];
 
+  // id KPI dipasang pada elemen NILAI agar mudah dibaca/diubah lewat getElementById('kpi-total').textContent
   document.getElementById('dashboardKpis').innerHTML = kpiItems.map(k => `
     <div class="kpi-card ${k.cls}">
       <div class="kpi-label">${k.label}</div>
-      <div class="kpi-value">${k.val}</div>
+      <div class="kpi-value" id="${k.id}">${k.val}</div>
     </div>
   `).join('');
 

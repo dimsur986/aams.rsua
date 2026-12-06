@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=10" />
+  <link rel="stylesheet" href="styles.css?v=11" />
   <!-- Library QR Code Generator & Camera Scanner -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -43,7 +43,7 @@
         <button type="submit" class="btn btn-primary btn-block" id="btnLogin">Masuk ke Sistem</button>
       </form>
       <div class="login-footer">
-        <small>Lupa password? Hubungi administrator sistem AAMS.</small>
+        <small>Lupa password? <button type="button" class="link-btn" id="btnForgotPassword">Minta reset ke administrator</button></small>
       </div>
     </div>
   </div>
@@ -161,15 +161,23 @@
           <button type="button" class="btn btn-primary quick-report-btn" id="btnQuickReport">+ Lapor Alat Sekarang</button>
         </div>
 
-        <div class="filter-bar">
-          <select id="dashFilterLocation"><option value="">Semua Lokasi</option></select>
-          <select id="dashFilterCategory"><option value="">Semua Kategori</option></select>
-          <select id="dashFilterCondition">
-            <option value="">Semua Kondisi</option>
-            <option value="Baik">Baik</option>
-            <option value="Rusak Ringan">Rusak Ringan</option>
-            <option value="Rusak Berat">Rusak Berat</option>
-          </select>
+        <div class="filter-toolbar" id="dashFilterToolbar" role="group" aria-label="Filter dashboard">
+          <div class="filter-toolbar-head">
+            <svg class="filter-toolbar-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg>
+            <span class="filter-toolbar-title">Filter</span>
+            <span class="filter-count hidden" id="dashFilterCount" aria-live="polite">0 aktif</span>
+          </div>
+          <div class="filter-toolbar-fields">
+            <select id="dashFilterLocation" aria-label="Filter lokasi"><option value="">Semua Lokasi</option></select>
+            <select id="dashFilterCategory" aria-label="Filter kategori"><option value="">Semua Kategori</option></select>
+            <select id="dashFilterCondition" aria-label="Filter kondisi">
+              <option value="">Semua Kondisi</option>
+              <option value="Baik">Baik</option>
+              <option value="Rusak Ringan">Rusak Ringan</option>
+              <option value="Rusak Berat">Rusak Berat</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm filter-reset hidden" id="btnResetDashFilter">Reset Filter</button>
         </div>
 
         <div class="kpi-grid" id="dashboardKpis"></div>
@@ -471,6 +479,6 @@
   </div>
 
   <script src="media-client.js?v=1"></script>
-  <script src="app.js?v=15"></script>
+  <script src="app.js?v=16"></script>
 </body>
 </html>
