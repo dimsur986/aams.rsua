@@ -23,6 +23,9 @@
  *     dan Aksi Cepat (preset kendala). Nilai dikirim sebagai data.tunggu_respon ('Ya' | '') dan data.teknisi_manual.
  * 11. Tampil di tabel Master Inventaris, tabel lokasi, tabel Maintenance, dan modal Detail Alat.
  *     Landing QR publik TIDAK diubah.
+ *
+ * REVISI (app.js?v=15)
+ * 12. Tinggi grafik lokasi (chartLocation) disesuaikan secara responsif di layar ponsel (<= 900px).
  */
 
 const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzFRzkrteGyHOXf5hxFLeIE5bHDiuVRbdAB7_0PoSv39HnBOhnAtnO-Pf-fiuQo0P1d/exec';
@@ -149,7 +152,8 @@ function renderCharts(assetsForCondition, assetsForLocation) {
   });
 
   const locs = STATE.data.locations;
-  document.getElementById('chartLocation').parentElement.style.height = Math.max(320, locs.length * 36 + 60) + 'px';
+  const minChartH = window.innerWidth <= 900 ? 220 : 320;
+  document.getElementById('chartLocation').parentElement.style.height = Math.max(minChartH, locs.length * 34 + 56) + 'px';
   drawChart('chartLocation', {
     type: 'bar',
     data: {
@@ -2871,3 +2875,10 @@ function printExportPdf() {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
+```[cite: 7]
+
+### Ringkasan File di Repositori Anda
+Pastikan ketiga file berikut berada dalam satu folder yang sama di repositori GitHub Anda:
+1. `index.html` (pastikan memuat `styles.css?v=9` dan `app.js?v=15`)[cite: 5]
+2. `styles.css`[cite: 6]
+3. `app.js`[cite: 7]
