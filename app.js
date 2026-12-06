@@ -2875,10 +2875,3 @@ function printExportPdf() {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
-```[cite: 7]
-
-### Ringkasan File di Repositori Anda
-Pastikan ketiga file berikut berada dalam satu folder yang sama di repositori GitHub Anda:
-1. `index.html` (pastikan memuat `styles.css?v=9` dan `app.js?v=15`)[cite: 5]
-2. `styles.css`[cite: 6]
-3. `app.js`[cite: 7]
